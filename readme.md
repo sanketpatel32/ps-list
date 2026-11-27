@@ -30,13 +30,14 @@ On macOS and Linux:
 - The `cmd` property contains the full command line with arguments
 - The `cpu` property is the CPU usage percentage (0-100)
 - The `memory` property is the memory usage percentage (0-100)
-- The `path` property is a best-effort attempt to get the full executable path:
+- The `path` property is a best-effort attempt to get the full executable path
+- The `args` property contains the arguments the process was invoked with, without the executable
   - On Linux: reads from `/proc/{pid}/exe` when available
   - On macOS: extracted from command line when possible
   - Falls back to `comm` (which may be truncated)
 - The `startTime` property contains the process start time as a Date object
 
-The `cmd`, `cpu`, `memory`, `uid`, `path`, and `startTime` properties are not available on Windows.
+The `cmd`, `args`, `cpu`, `memory`, `uid`, `path`, and `startTime` properties are not available on Windows.
 
 #### options
 

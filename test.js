@@ -30,6 +30,7 @@ test('main', async t => {
 			&& typeof x.memory === 'number'
 			&& (typeof x.uid === 'number' || x.uid === undefined)
 			&& typeof x.path === 'string'
+			&& typeof x.args === 'string'
 			&& (x.startTime instanceof Date || x.startTime === undefined)));
 
 		// Verify Date objects are valid (not Invalid Date)
@@ -68,6 +69,9 @@ test('custom binary', async t => {
 
 	if (!isWindows) {
 		t.is(record.cmd, `${nodeBinaryName} ${arguments_.join(' ')}`);
+		// `args` is the tail of `cmd`, or empty when the executable prefix
+		// cannot be identified.
+		t.true(record.cmd.endsWith(record.args));
 		t.is(record.uid, process.getuid());
 		// Path can be empty (relative command) or absolute (CI environments)
 		t.true(typeof record.path === 'string', 'Path should be a string');

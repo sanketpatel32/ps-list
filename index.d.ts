@@ -53,6 +53,17 @@ export type ProcessDescriptor = {
 	readonly path?: string;
 
 	/**
+	The arguments the process was invoked with, without the executable.
+
+	Best-effort: extracted from `cmd` by removing the resolved `path` or the
+	command name prefix. May be an empty string when the arguments cannot be
+	reliably separated.
+
+	Not supported on Windows.
+	*/
+	readonly args?: string;
+
+	/**
 	The date and time when the process was started.
 
 	Not supported on Windows. May be `undefined` if the date cannot be parsed.

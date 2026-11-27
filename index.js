@@ -80,6 +80,39 @@ const extractExecutablePath = commandLine => {
 	return '';
 };
 
+// Extract the arguments portion of a command line
+const extractArguments = (commandLine, executablePath, commandName) => {
+	if (!commandLine) {
+		return '';
+	}
+
+	if (executablePath && commandLine.startsWith('"')) {
+		// Quoted executable path: `"/path with spaces/binary" args…`
+		const quotedPath = `"${executablePath}"`;
+		if (commandLine.startsWith(quotedPath)) {
+			return commandLine.slice(quotedPath.length).trimStart();
+		}
+	}
+
+	if (executablePath && commandLine.startsWith(executablePath)) {
+		return commandLine.slice(executablePath.length).trimStart();
+	}
+
+	// The resolved path is not a prefix of the command line (e.g. a path
+	// read from /proc while the process was invoked as `node script.js`),
+	// or there is no resolved path: the command name (`comm`) is the only
+	// reliable anchor for where the arguments begin. A name that does not
+	// match at a word boundary may be a truncated `comm`, so return ''.
+	if (commandName && commandLine.startsWith(commandName)) {
+		const remainder = commandLine.slice(commandName.length);
+		if (remainder === '' || remainder.startsWith(' ')) {
+			return remainder.trimStart();
+		}
+	}
+
+	return '';
+};
+
 // Resolve executable path - simple approach
 const resolveExecutablePath = (operatingSystemPlatform, processId, commandLine) => {
 	// On Linux, try /proc/{pid}/exe first for accurate path
@@ -139,6 +172,7 @@ const parseProcessFields = ({processId, parentProcessId, userId, cpuUsage, memor
 		memory: parsedMemoryUsagePercentage,
 		name: derivedProcessName,
 		path: resolvedExecutablePath,
+		args: extractArguments(command || '', resolvedExecutablePath, commandName),
 		startTime: makeStartTime(startTimeString),
 		cmd: command || '',
 	};
